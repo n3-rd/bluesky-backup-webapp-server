@@ -7,7 +7,6 @@ import { Panel, PanelGroup, PanelResizeHandle } from 'react-resizable-panels'
 /* eslint-disable import/no-restricted-paths */
 import { Sidebar } from '@/app/Sidebar'
 import { Container, StyleProps } from '@/components/ui'
-import { useMobileScreens } from '@/hooks/use-mobile-screens'
 
 const ScreenContainer = styled.div`
   display: flex;
@@ -21,6 +20,10 @@ const ResizeHandleOuter = styled.div`
   width: 10px;
   cursor: col-resize;
   justify-content: center;
+
+  @media only screen and (max-width: 992px) {
+    display: none;
+  }
 `
 
 const ResizeHandleInner = styled.div`
@@ -38,21 +41,23 @@ const ContentWrapper = styled.div`
   height: 100%;
 `
 
-const MobileLayout = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  width: 100%;
-  height: 100%;
+const MainPanel = styled(Panel)`
+  @media only screen and (max-width: 992px) {
+    flex: none !important;
+  }
 `
 
-const MobileTopSection = styled.div`
-  position: relative;
+const RightPanel = styled(Panel)`
+  @media only screen and (max-width: 992px) {
+    flex: 1 !important;
+  }
 `
 
-const MobileBottomSection = styled.div`
-  flex: 1;
-  height: 100%;
+const AdaptivePanelGroup = styled(PanelGroup)`
+  @media only screen and (max-width: 992px) {
+    flex-direction: column !important;
+    gap: 1rem;
+  }
 `
 
 const HamburgerButton = styled.button`
@@ -143,25 +148,27 @@ export const SharedScreenLayout = ({
   selectedBackupId,
   rightPanelContent,
 }: SharedScreenLayoutProps) => {
-  const { isSmallViewPort } = useMobileScreens()
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
 
   const toggleMobileSidebar = () => {
     setIsSidebarOpen(!isSidebarOpen)
   }
 
-  if (isSmallViewPort) {
-    return (
-      <ScreenContainer>
-        <MobileSidebar $isOpen={isSidebarOpen}>
-          <Sidebar selectedBackupId={selectedBackupId} variant="mobile" />
-        </MobileSidebar>
-        <Overlay
-          $isOpen={isSidebarOpen}
-          onClick={() => setIsSidebarOpen(false)}
-        />
-        <MobileLayout>
-          <MobileTopSection>
+  return (
+    <ScreenContainer>
+      <MobileSidebar $isOpen={isSidebarOpen}>
+        <Sidebar selectedBackupId={selectedBackupId} variant="mobile" />
+      </MobileSidebar>
+      <Overlay
+        $isOpen={isSidebarOpen}
+        onClick={() => setIsSidebarOpen(false)}
+      />
+      <AdaptivePanelGroup
+        autoSaveId={`${screenName}-screen-layout`}
+        direction="horizontal"
+      >
+        <MainPanel defaultSize={60} minSize={45}>
+          <ContentWrapper>
             <HamburgerButton
               onClick={toggleMobileSidebar}
               aria-label="Toggle sidebar"
@@ -171,33 +178,17 @@ export const SharedScreenLayout = ({
               })}
             </HamburgerButton>
             <Container>{mainContent}</Container>
-          </MobileTopSection>
-          <MobileBottomSection>{rightPanelContent}</MobileBottomSection>
-        </MobileLayout>
-      </ScreenContainer>
-    )
-  }
-
-  return (
-    <ScreenContainer>
-      <PanelGroup
-        autoSaveId={`${screenName}-screen-layout`}
-        direction="horizontal"
-      >
-        <Panel defaultSize={60} minSize={45}>
-          <ContentWrapper>
-            <Container>{mainContent}</Container>
           </ContentWrapper>
-        </Panel>
+        </MainPanel>
         <PanelResizeHandle>
           <ResizeHandleOuter>
             <ResizeHandleInner />
           </ResizeHandleOuter>
         </PanelResizeHandle>
-        <Panel defaultSize={40} minSize={40}>
+        <RightPanel defaultSize={40} minSize={40}>
           {rightPanelContent}
-        </Panel>
-      </PanelGroup>
+        </RightPanel>
+      </AdaptivePanelGroup>
     </ScreenContainer>
   )
 }

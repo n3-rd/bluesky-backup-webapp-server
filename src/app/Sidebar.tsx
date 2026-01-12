@@ -174,8 +174,7 @@ export function Sidebar({
   variant = 'desktop',
 }: SidebarProps) {
   const pathname = usePathname()
-  const { data } = useSWR(['api', '/api/backups/archived'])
-  // @ts-expect-error this cast is necessary until we fix Fetcher
+  const { data } = useSWR(['api', '/api/backups/archived', {}])
   const archivedBackups = data as PaginatedResult<Backup>
   return (
     <SidebarOutside $variant={variant}>
